@@ -16,19 +16,37 @@ const app = express();
 
 // ==================== MIDDLEWARE ====================
 
-// CORS configuration
+// CORS configuration - COMPLETE WITH ALL ORIGINS
+const allowedOrigins = [
+  'http://localhost:4000',
+  'https://nepali-sena-complete-website.onrender.com',
+  'https://nepali-sena-complete-backend.onrender.com',
+  'http://127.0.0.1:4000',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:8080',
+  'http://127.0.0.1:8080',
+  'https://nepal-army-veterans.onrender.com', // ✅ FRONTEND URL - ADDED
+  'https://nepalarmylatesupdatesbhadra.onrender.com', // ✅ BACKEND URL - ADDED
+];
+
+// Add FRONTEND_URL from environment if set
+if (process.env.FRONTEND_URL) {
+  allowedOrigins.push(process.env.FRONTEND_URL);
+}
+
 const corsOptions = {
-  origin: [
-    'http://localhost:4000',
-    'https://nepali-sena-complete-website.onrender.com/',
-    'https://nepali-sena-complete-backend.onrender.com/',
-    'http://127.0.0.1:4000',
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    'http://localhost:8080',
-    'http://127.0.0.1:8080',
-    process.env.FRONTEND_URL,
-  ].filter(Boolean),
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps, curl requests)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      console.log('🚫 CORS blocked request from origin:', origin);
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
